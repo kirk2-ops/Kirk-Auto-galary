@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Car Auto Gallery</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --surface: #141822;
+      --surface-hover: #1c2230;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #ef4444;
+      --accent-soft: rgba(239, 68, 68, 0.16);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top, #171d2c 0%, var(--bg) 52%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(11, 13, 18, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1rem 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-weight: 800;
+      font-size: 1.25rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.35);
+    }
+
+    .search-wrap {
+      flex: 1;
+      max-width: 380px;
+      min-width: 220px;
+      position: relative;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 0.65rem 1rem 0.65rem 2.4rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 0.9rem;
+      pointer-events: none;
+    }
+
+    main {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 4rem;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.18s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(239, 68, 68, 0.35);
+    }
+
+    .filter-count {
+      font-size: 0.72rem;
+      padding: 0.08rem 0.42rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .meta-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.22);
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    .card-img-wrap {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      background: #0f131b;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .card:hover .card-img-wrap img {
+      transform: scale(1.05);
+    }
+
+    .brand-tag {
+      position: absolute;
+      top: 0.65rem;
+      left: 0.65rem;
+      background: rgba(11, 13, 18, 0.78);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 0.85rem 0.95rem;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 0.15rem;
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 7, 10, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+    }
+
+    .lightbox.open {
+      display: flex;
+    }
+
+    .lightbox-content {
+      max-width: 980px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .lightbox-content img {
+      width: 100%;
+      max-height: 74vh;
+      object-fit: contain;
+      border-radius: 12px;
+      background: #10141d;
+      border: 1px solid var(--border);
+    }
+
+    .lightbox-caption {
+      margin-top: 0.85rem;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .lightbox-brand {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .lb-btn {
+      position: fixed;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(20, 24, 34, 0.85);
+      color: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s;
+    }
+
+    .lb-btn:hover {
+      background: var(--accent);
+    }
+
+    .lb-prev { left: 1rem; }
+    .lb-next { right: 1rem; }
+
+    .lb-close {
+      position: fixed;
+      top: 1rem;
+      right: 1rem;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: rgba(20, 24, 34, 0.85);
+      color: #fff;
+      font-size: 1.35rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .lb-close:hover {
+      background: var(--accent);
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 4rem 1rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-badge">🚗</span>
+        <span>Car Auto Gallery</span>
+      </div>
+      <div class="search-wrap">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="text" placeholder="Search Toyota, Subaru, Supra, WRX..." />
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="filters" id="filters"></div>
+    <div class="meta-bar">
+      <span id="resultCount">Loading gallery...</span>
+      <span>Click any car to open fullscreen</span>
+    </div>
+    <section class="gallery" id="gallery"></section>
+  </main>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lb-close" id="lbClose" aria-label="Close">×</button>
+    <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">‹</button>
+    <div class="lightbox-content">
+      <img id="lbImg" src="" alt="" />
+      <div class="lightbox-caption" id="lbTitle"></div>
+      <div class="lightbox-brand" id="lbSub"></div>
+    </div>
+    <button class="lb-btn lb-next" id="lbNext" aria-label="Next">›</button>
+  </div>
+
+  <script>
+    const cars = [
+      // Toyota (extra emphasis)
+      { brand: "Toyota", model: "GR Supra MK5", type: "Sports Coupe", color: "#dc2626", img: "https://images.unsplash.com/photo-1617814076367-b759c7d7e738?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Supra MK4 (A80)", type: "JDM Legend", color: "#f97316", img: "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "GR86", type: "Sports Coupe", color: "#2563eb", img: "https://images.unsplash.com/photo-1657872737697-737a2d123ef2?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Land Cruiser 300", type: "Full-Size SUV", color: "#334155", img: "https://images.unsplash.com/photo-1619767886558-efdc259cde1a?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Land Cruiser Prado", type: "SUV", color: "#475569", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Hilux GR Sport", type: "Pickup Truck", color: "#991b1b", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Corolla GR", type: "Hot Hatch", color: "#b91c1c", img: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Camry TRD", type: "Sedan", color: "#1e293b", img: "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "RAV4 Adventure", type: "Crossover SUV", color: "#0f766e", img: "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Harrier", type: "Luxury Crossover", color: "#312e81", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Crown Crossover", type: "Executive Sedan", color: "#78350f", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "GR Yaris", type: "Rally Hatch", color: "#e11d48", img: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "AE86 Trueno", type: "Classic Drift", color: "#64748b", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "MR2 Turbo", type: "Mid-Engine Coupe", color: "#ca8a04", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Tacoma TRD Pro", type: "Off-Road Pickup", color: "#15803d", img: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Toyota", model: "Alphard Executive", type: "Luxury MPV", color: "#1f2937", img: "https://images.unsplash.com/photo-1542362567-b07e54358753?auto=format&fit=crop&w=900&q=80" },
+
+      // Subaru (extra emphasis)
+      { brand: "Subaru", model: "WRX STI", type: "Rally Sedan", color: "#1d4ed8", img: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "Impreza 22B", type: "Rally Legend", color: "#1e40af", img: "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "BRZ", type: "Sports Coupe", color: "#0284c7", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "Forester STI", type: "AWD SUV", color: "#166534", img: "https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "Outback Wilderness", type: "Adventure Wagon", color: "#3f6212", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "Legacy B4", type: "AWD Sedan", color: "#334155", img: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "Levorg STI Sport", type: "Touring Wagon", color: "#0e7490", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "Crosstrek", type: "Compact Crossover", color: "#ea580c", img: "https://images.unsplash.com/photo-1568844293986-8d0400bd4745?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Subaru", model: "WRX VB", type: "Turbo Sedan", color: "#2563eb", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80" },
+
+      // Nissan
+      { brand: "Nissan", model: "GT-R R35 Nismo", type: "Supercar", color: "#64748b", img: "https://images.unsplash.com/photo-1567818735868-e71b99932e29?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Nissan", model: "Skyline GT-R R34", type: "JDM Icon", color: "#1d4ed8", img: "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Nissan", model: "Z Proto", type: "Sports Coupe", color: "#eab308", img: "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=900&q=80" },
+
+      // Honda
+      { brand: "Honda", model: "Civic Type R", type: "Hot Hatch", color: "#dc2626", img: "https://images.unsplash.com/photo-1590362891991-f776e747a588?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Honda", model: "NSX", type: "Hybrid Supercar", color: "#b91c1c", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Honda", model: "S2000", type: "Roadster", color: "#475569", img: "https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=900&q=80" },
+
+      // Mitsubishi
+      { brand: "Mitsubishi", model: "Lancer Evolution IX", type: "Rally Sedan", color: "#b91c1c", img: "https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Mitsubishi", model: "Pajero Evolution", type: "Off-Road SUV", color: "#334155", img: "https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&w=900&q=80" },
+
+      // Mazda
+      { brand: "Mazda", model: "RX-7 FD3S", type: "Rotary Coupe", color: "#dc2626", img: "https://images.unsplash.com/photo-1626668893632-6f3a4466d22f?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Mazda", model: "MX-5 Miata", type: "Roadster", color: "#991b1b", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" },
+
+      // BMW
+      { brand: "BMW", model: "M4 Competition", type: "Sports Coupe", color: "#15803d", img: "https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=900&q=80" },
+      { brand: "BMW", model: "M3 E46", type: "Classic Sports", color: "#2563eb", img: "https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=900&q=80" },
+
+      // Mercedes-Benz
+      { brand: "Mercedes-Benz", model: "AMG GT R", type: "Supercar", color: "#16a34a", img: "https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Mercedes-Benz", model: "G 63 AMG", type: "Luxury Off-Roader", color: "#111827", img: "https://images.unsplash.com/photo-1520031441872-265e4ff70366?auto=format&fit=crop&w=900&q=80" },
+
+      // Audi
+      { brand: "Audi", model: "R8 V10", type: "Supercar", color: "#475569", img: "https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Audi", model: "RS6 Avant", type: "Super Wagon", color: "#1e293b", img: "https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&w=900&q=80" },
+
+      // Volkswagen
+      { brand: "Volkswagen", model: "Golf R", type: "Hot Hatch", color: "#1d4ed8", img: "https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&w=900&q=80" },
+
+      // Ford
+      { brand: "Ford", model: "Mustang GT", type: "Muscle Car", color: "#2563eb", img: "https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?auto=format&fit=crop&w=900&q=80" },
+      { brand: "Ford", model: "F-150 Raptor", type: "Off-Road Pickup", color: "#475569", img: "https://images.unsplash.com/photo-1559416523-140ddc3d238c?auto=format&fit=crop&w=900&q=80" },
+
+      // Porsche
+      { brand: "Porsche", model: "911 GT3 RS", type: "Track Coupe", color: "#ea580c", img: "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=900&q=80" },
+
+      // Lamborghini
+      { brand: "Lamborghini", model: "Huracán EVO", type: "Exotic Supercar", color: "#eab308", img: "https://images.unsplash.com/photo-1544636331-e26879cd4d9b?auto=format&fit=crop&w=900&q=80" },
+
+      // Ferrari
+      { brand: "Ferrari", model: "488 Pista", type: "Exotic Supercar", color: "#dc2626", img: "https://images.unsplash.com/photo-1583121274602-3e2820c69888?auto=format&fit=crop&w=900&q=80" },
+
+      // Hyundai
+      { brand: "Hyundai", model: "i30 N", type: "Hot Hatch", color: "#0284c7", img: "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=900&q=80" }
+    ];
+
+    function makeFallbackSvg(brand, model, color) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+          <defs>
+            <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="${color}"/>
+              <stop offset="100%" stop-color="#0b0d12"/>
+            </linearGradient>
+          </defs>
+          <rect width="900" height="560" fill="url(#g)"/>
+          <circle cx="760" cy="110" r="220" fill="rgba(255,255,255,0.06)"/>
+          <text x="50%" y="46%" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-family="Arial,sans-serif" font-size="26" font-weight="700" letter-spacing="4">${brand.toUpperCase()}</text>
+          <text x="50%" y="56%" text-anchor="middle" fill="#ffffff" font-family="Arial,sans-serif" font-size="44" font-weight="800">${model}</text>
+        </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    const filtersEl = document.getElementById("filters");
+    const galleryEl = document.getElementById("gallery");
+    const searchInput = document.getElementById("searchInput");
+    const resultCount = document.getElementById("resultCount");
+
+    const lightbox = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lbImg");
+    const lbTitle = document.getElementById("lbTitle");
+    const lbSub = document.getElementById("lbSub");
+    const lbClose = document.getElementById("lbClose");
+    const lbPrev = document.getElementById("lbPrev");
+    const lbNext = document.getElementById("lbNext");
+
+    let activeBrand = "All";
+    let filteredCars = [...cars];
+    let currentIndex = 0;
+
+    function buildFilters() {
+      const counts = cars.reduce((acc, car) => {
+        acc[car.brand] = (acc[car.brand] || 0) + 1;
+        return acc;
+      }, {});
+
+      const brands = ["All", ...Object.keys(counts)];
+      filtersEl.innerHTML = brands.map(brand => {
+        const count = brand === "All" ? cars.length : counts[brand];
+        const activeClass = brand === activeBrand ? "active" : "";
+        return `<button class="filter-btn ${activeClass}" data-brand="${brand}">
+          ${brand} <span class="filter-count">${count}</span>
+        </button>`;
+      }).join("");
+
+      filtersEl.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          activeBrand = btn.dataset.brand;
+          buildFilters();
+          renderGallery();
+        });
+      });
+    }
+
+    function renderGallery() {
+      const query = searchInput.value.trim().toLowerCase();
+      filteredCars = cars.filter(car => {
+        const matchesBrand = activeBrand === "All" || car.brand === activeBrand;
+        const matchesQuery =
+          !query ||
+          car.brand.toLowerCase().includes(query) ||
+          car.model.toLowerCase().includes(query) ||
+          car.type.toLowerCase().includes(query);
+        return matchesBrand && matchesQuery;
+      });
+
+      resultCount.textContent = `Showing ${filteredCars.length} of ${cars.length} cars`;
+
+      if (!filteredCars.length) {
+        galleryEl.innerHTML = `<div class="empty">No cars match "${searchInput.value}". Try another brand or model.</div>`;
+        return;
+      }
+
+      galleryEl.innerHTML = filteredCars.map((car, index) => `
+        <article class="card" data-index="${index}">
+          <div class="card-img-wrap">
+            <img src="${car.img}" alt="${car.brand} ${car.model}" loading="lazy"
+                 onerror="this.onerror=null;this.src='${makeFallbackSvg(car.brand, car.model, car.color)}';" />
+            <span class="brand-tag">${car.brand}</span>
+          </div>
+          <div class="card-body">
+            <div class="card-title">${car.model}</div>
+            <div class="card-sub">${car.type}</div>
+          </div>
+        </article>
+      `).join("");
+
+      galleryEl.querySelectorAll(".card").forEach(card => {
+        card.addEventListener("click", () => openLightbox(Number(card.dataset.index)));
+      });
+    }
+
+    function openLightbox(index) {
+      currentIndex = index;
+      const car = filteredCars[currentIndex];
+      lbImg.src = car.img;
+      lbImg.onerror = () => {
+        lbImg.onerror = null;
+        lbImg.src = makeFallbackSvg(car.brand, car.model, car.color);
+      };
+      lbImg.alt = `${car.brand} ${car.model}`;
+      lbTitle.textContent = `${car.brand} ${car.model}`;
+      lbSub.textContent = `${car.type} • ${currentIndex + 1} / ${filteredCars.length}`;
+      lightbox.classList.add("open");
+      lightbox.setAttribute("aria-hidden", "false");
+    }
+
+    function closeLightbox() {
+      lightbox.classList.remove("open");
+      lightbox.setAttribute("aria-hidden", "true");
+    }
+
+    function showPrev() {
+      if (!filteredCars.length) return;
+      currentIndex = (currentIndex - 1 + filteredCars.length) % filteredCars.length;
+      openLightbox(currentIndex);
+    }
+
+    function showNext() {
+      if (!filteredCars.length) return;
+      currentIndex = (currentIndex + 1) % filteredCars.length;
+      openLightbox(currentIndex);
+    }
+
+    searchInput.addEventListener("input", renderGallery);
+    lbClose.addEventListener("click", closeLightbox);
+    lbPrev.addEventListener("click", showPrev);
+    lbNext.addEventListener("click", showNext);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (!lightbox.classList.contains("open")) return;
+      if (e.key === "Escape") closeLightbox();
+      if (e.key === "ArrowLeft") showPrev();
+      if (e.key === "ArrowRight") showNext();
+    });
+
+    buildFilters();
+    renderGallery();
+  </script>
+</body>
+</html>
